@@ -1,0 +1,32 @@
+# CIS Kubernetes Benchmark check definitions
+# These supplement kube-bench results with custom metadata.
+
+[[checks]]
+id = "CIS-1.1.1"
+title = "API server pod spec file permissions"
+description = "Ensure that the API server pod specification file permissions are set to 644 or more restrictive"
+severity = "HIGH"
+
+[[checks]]
+id = "CIS-1.2.1"
+title = "Anonymous auth disabled"
+description = "Ensure that the --anonymous-auth argument is set to false"
+severity = "HIGH"
+
+[[checks]]
+id = "CIS-1.2.6"
+title = "AlwaysPullImages admission controller"
+description = "Ensure that the AlwaysPullImages admission controller is set"
+severity = "MEDIUM"
+
+[[checks]]
+id = "CIS-2.1"
+title = "etcd TLS"
+description = "Ensure that the --cert-file and --key-file arguments are set as appropriate"
+severity = "HIGH"
+
+[[checks]]
+id = "CIS-4.2.1"
+title = "Anonymous auth on kubelet"
+description = "Ensure that the --anonymous-auth argument is set to false on each kubelet"
+severity = "HIGH"

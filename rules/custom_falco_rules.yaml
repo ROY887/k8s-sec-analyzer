@@ -1,0 +1,31 @@
+- rule: Unexpected Port Listen
+  desc: Container is listening on a port not declared in manifest
+  condition: >
+    evt.type=bind and evt.dir=> and container.id!="host"
+    and fd.sport != 0
+  output: >
+    Unexpected port listen (pod=%k8s.pod.name ns=%k8s.ns.name
+    port=%fd.sport proto=%fd.l4proto image=%container.image)
+  priority: WARNING
+  tags: [network, port, custom]
+
+- rule: Shell Execution in Container
+  desc: Shell was executed inside a container
+  condition: >
+    evt.type=execve and container and
+    (proc.name=sh or proc.name=bash or proc.name=zsh)
+  output: >
+    Shell executed in container (pod=%k8s.pod.name cmd=%proc.cmdline)
+  priority: WARNING
+  tags: [exec, custom]
+
+- rule: Unexpected Network Connection
+  desc: Container made a network connection to an unexpected destination
+  condition: >
+    evt.type=connect and evt.dir=> and container.id!="host"
+    and fd.typechar=4
+  output: >
+    Unexpected network connection (pod=%k8s.pod.name ns=%k8s.ns.name
+    remote=%fd.rip port=%fd.rport proto=%fd.l4proto)
+  priority: WARNING
+  tags: [network, connect, custom]

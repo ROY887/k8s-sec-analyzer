@@ -1,0 +1,13 @@
+# Overlap bonus rules: when all rule_ids appear on the same Pod, add bonus score.
+
+[[overlap_rules]]
+rule_ids = ["RBAC-001", "LABEL-001"]
+bonus = 2.0
+
+[[overlap_rules]]
+rule_ids = ["PORT-001", "RBAC-001"]
+bonus = 1.5
+
+[[overlap_rules]]
+rule_ids = ["PORT-001", "RBAC-003"]
+bonus = 1.0

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: minimal-pod
+  namespace: default
+  labels:
+    app: minimal-app
+spec:
+  containers:
+  - name: app
+    image: myapp:1.0.0
+    securityContext:
+      runAsNonRoot: true
+      runAsUser: 1000
+      allowPrivilegeEscalation: false
+      readOnlyRootFilesystem: true
+      privileged: false
+    ports:
+    - containerPort: 8080
+    env:
+    - name: DB_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: app-secrets
+          key: db-password

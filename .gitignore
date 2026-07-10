@@ -1,0 +1,41 @@
+# ---- Rust ----
+/target/
+**/target/
+*.rs.bk
+*.pdb
+
+# ---- Environment / secrets ----
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ---- Node / frontend ----
+node_modules/
+frontend/node_modules/
+frontend/build/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ---- Kubernetes / local runtime ----
+kubeconfig
+*.kubeconfig
+falco-events.log
+
+# ---- Editor / OS ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Logs ----
+*.log
+
+# ---- Claude Code (fork 用ローカルガイド。公開しない) ----
+CLAUDE.md
+.claude/

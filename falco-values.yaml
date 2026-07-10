@@ -1,0 +1,36 @@
+driver:
+  kind: ebpf
+
+falco:
+  stdout_output:
+    enabled: true
+  json_output: true
+  json_include_output_property: true
+  json_include_tags_property: true
+  rules_file:
+    - /etc/falco/falco_rules.yaml
+    - /etc/falco/falco_rules.local.yaml
+    - /etc/falco/rules.d
+
+customRules:
+  custom_rules.yaml: |-
+    - rule: Unexpected Port Listen
+      desc: Container is listening on a port not declared in manifest
+      condition: >
+        evt.type=bind and evt.dir=> and container.id!="host"
+        and fd.sport != 0
+      output: >
+        Unexpected port listen (pod=%k8s.pod.name ns=%k8s.ns.name
+        port=%fd.sport proto=%fd.l4proto image=%container.image)
+      priority: WARNING
+      tags: [network, port, custom]
+
+    - rule: Shell Execution in Container
+      desc: Shell was executed inside a container
+      condition: >
+        evt.type=execve and container and
+        (proc.name=sh or proc.name=bash or proc.name=zsh)
+      output: >
+        Shell executed in container (pod=%k8s.pod.name cmd=%proc.cmdline)
+      priority: WARNING
+      tags: [exec, custom]
