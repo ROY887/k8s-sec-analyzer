@@ -1,0 +1,14 @@
+# 改行コードを正規化（クロスプラットフォームでの差分ノイズを防ぐ）
+* text=auto eol=lf
+
+# Rust
+*.rs      text eol=lf
+Cargo.toml  text eol=lf
+Cargo.lock  text eol=lf linguist-generated=true
+
+# 設定・マニフェスト
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.toml    text eol=lf
+*.sql     text eol=lf
+*.md      text eol=lf
