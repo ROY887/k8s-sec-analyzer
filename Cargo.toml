@@ -17,7 +17,6 @@ anyhow = "1"
 thiserror = "1"
 tokio = { version = "1", features = ["full"] }
 sqlx = { version = "0.7", features = ["postgres", "runtime-tokio", "chrono"] }
-petgraph = "0.6"
 regex = "1"
 toml = "0.8"
 chrono = { version = "0.4", features = ["serde"] }
