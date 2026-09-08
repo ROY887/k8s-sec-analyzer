@@ -5,8 +5,8 @@ mod wrappers;
 
 use anyhow::Result;
 use clap::{Parser, ValueEnum};
-use manifest::load_manifests_from_dir;
-use rules::{label, port, rbac, secret};
+use manifest::{build_origin_index, collect_images, load_manifests_with_origin, resources_only};
+use rules::{baseline, label, port, rbac, secret};
 use sqlx::postgres::PgPoolOptions;
 use std::path::PathBuf;
 use tracing::info;
@@ -16,15 +16,29 @@ use tracing::info;
 struct Args {
     /// Manifest directory to scan
     #[arg(long)]
-    manifests: Option<PathBuf>,
+    manifests: Option<PathBuf>,  /// --manifest に path を指定するときの受け皿
 
-    /// Run Trivy scan
+
+
+    /// Trivy scan
     #[arg(long, default_value_t = false)]
     trivy: bool,
 
-    /// Run kube-bench scan
+    /// kube-bench scan
     #[arg(long, default_value_t = false)]
     kube_bench: bool,
+
+    /// 制御プレーンのバージョン → 既知 CVE 照合（kubectl 経由でクラスタに接続）
+    #[arg(long, default_value_t = false)]
+    control_plane: bool,
+
+    /// Path to k8s_cve.toml (制御プレーン診断用の CVE 表)
+    #[arg(long, default_value = "rules/k8s_cve.toml")]
+    cve_table: PathBuf,
+
+    /// マニフェスト由来のコンテナイメージを trivy image で脆弱性スキャン（マルウェア解析ではない）
+    #[arg(long, default_value_t = false)]
+    image_scan: bool,
 
     /// Output format
     #[arg(long, value_enum, default_value_t = OutputFormat::Json)]
@@ -37,6 +51,15 @@ struct Args {
     /// Path to secret_patterns.toml (default: rules/secret_patterns.toml)
     #[arg(long, default_value = "rules/secret_patterns.toml")]
     secret_patterns: PathBuf,
+
+    /// 乖離検知（フェーズ3）が参照する「記述側ベースライン」を findings へ記録する。
+    /// これが無いと乖離判定の対象が存在しなくなるため、既定で有効。
+    #[arg(long, default_value_t = true)]
+    baseline: bool,
+
+    /// Path to process_baseline.toml（unknown_process 判定用の想定プロセス表）
+    #[arg(long, default_value = "rules/process_baseline.toml")]
+    process_baseline: PathBuf,
 }
 
 #[derive(ValueEnum, Debug, Clone)]
@@ -62,13 +85,15 @@ async fn main() -> Result<()> {
 
     let manifest_dir = args.manifests.as_deref();
 
-    // Load manifests
-    let resources = if let Some(dir) = manifest_dir {
+    // Load manifests (with file provenance)
+    let loaded = if let Some(dir) = manifest_dir {
         info!("Loading manifests from {:?}", dir);
-        load_manifests_from_dir(dir)?
+        load_manifests_with_origin(dir)?
     } else {
         vec![]
     };
+    let resources = resources_only(&loaded);
+    let origins = build_origin_index(&loaded);
     info!("Loaded {} resources", resources.len());
 
     // Run Trivy
@@ -89,27 +114,61 @@ async fn main() -> Result<()> {
         }
     }
 
+    // 制御プレーン診断: バージョン → CVE 照合
+    if args.control_plane {
+        if let Some(pool) = &pool {
+            info!("Running control-plane version → CVE check...");
+            match wrappers::version_cve::run_version_cve(&args.cve_table, pool).await {
+                Ok(n) => info!("control-plane CVE check inserted {} findings", n),
+                Err(e) => tracing::warn!("control-plane CVE check skipped: {}", e),
+            }
+        }
+    }
+
+    // イメージ検査: マニフェスト由来のイメージを trivy image でスキャン
+    if args.image_scan {
+        if let Some(pool) = &pool {
+            let images = collect_images(&resources);
+            info!("Scanning {} unique image(s) with trivy image...", images.len());
+            let mut total = 0usize;
+            for image in &images {
+                match wrappers::trivy::run_trivy_image_scan(image, pool).await {
+                    Ok(n) => total += n,
+                    Err(e) => tracing::warn!("trivy image scan failed for {}: {}", image, e),
+                }
+            }
+            info!("trivy image inserted {} vulnerability findings", total);
+        }
+    }
+
     // Custom rules (require manifest + DB)
     if !resources.is_empty() {
         if let Some(pool) = &pool {
             // Secret patterns
             if args.secret_patterns.exists() {
                 let patterns = secret::load_patterns(&args.secret_patterns)?;
-                let n = secret::scan_secrets(&resources, &patterns, pool).await?;
+                let n = secret::scan_secrets(&resources, &patterns, &origins, pool).await?;
                 info!("Custom secret scan: {} findings", n);
             }
 
             // Port/NetworkPolicy
-            let n = port::scan_port_policy(&resources, pool).await?;
+            let n = port::scan_port_policy(&resources, &origins, pool).await?;
             info!("Port policy scan: {} findings", n);
 
             // Label collision
-            let n = label::scan_label_collisions(&resources, pool).await?;
+            let n = label::scan_label_collisions(&resources, &origins, pool).await?;
             info!("Label collision scan: {} findings", n);
 
             // RBAC graph
-            let n = rbac::scan_rbac(&resources, pool).await?;
+            let n = rbac::scan_rbac(&resources, &origins, pool).await?;
             info!("RBAC graph scan: {} findings", n);
+
+            // 記述側ベースライン（乖離検知の前提。違反ではなく基準の記録）
+            if args.baseline {
+                let procs = baseline::load_process_baseline(&args.process_baseline)?;
+                let n = baseline::scan_baseline(&resources, &origins, &procs, pool).await?;
+                info!("Declared baseline: {} records (severity=INFO, 検出件数には含めない)", n);
+            }
         } else {
             // No DB — print to stdout
             let label_findings = label::collect_label_findings(&resources);

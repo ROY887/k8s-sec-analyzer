@@ -4,7 +4,7 @@ use serde_json::Value as JsonValue;
 use sqlx::PgPool;
 
 /// Represents a finding to be inserted into the `findings` table.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct Finding {
     pub source: String,
     pub severity: String,
@@ -15,6 +15,24 @@ pub struct Finding {
     pub title: String,
     pub detail: Option<JsonValue>,
     pub risk_score: Option<f32>,
+    /// Source YAML file this finding originates from (for write-back).
+    pub source_file: Option<String>,
+    /// Document index within the source file (multi-doc `---`).
+    pub doc_index: Option<i32>,
+}
+
+impl Finding {
+    /// Attach file provenance by looking up (kind, namespace, name) in the origin index.
+    /// No-op when the finding has no resource_kind/name or no matching origin entry.
+    pub fn attach_origin(&mut self, origins: &crate::manifest::OriginIndex) {
+        if let (Some(kind), Some(name)) = (self.resource_kind.clone(), self.resource_name.clone()) {
+            let ns = self.namespace.clone().unwrap_or_default();
+            if let Some((file, idx)) = origins.get(&(kind, ns, name)) {
+                self.source_file = Some(file.clone());
+                self.doc_index = Some(*idx);
+            }
+        }
+    }
 }
 
 /// Insert a single finding, returning the new row id.
@@ -22,8 +40,8 @@ pub async fn insert_finding(pool: &PgPool, f: &Finding) -> Result<i64> {
     let row = sqlx::query(
         r#"
         INSERT INTO findings
-            (source, severity, resource_kind, resource_name, namespace, rule_id, title, detail, risk_score, scanned_at)
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            (source, severity, resource_kind, resource_name, namespace, rule_id, title, detail, risk_score, source_file, doc_index, scanned_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
         RETURNING id
         "#,
     )
@@ -36,6 +54,8 @@ pub async fn insert_finding(pool: &PgPool, f: &Finding) -> Result<i64> {
     .bind(&f.title)
     .bind(&f.detail)
     .bind(f.risk_score)
+    .bind(&f.source_file)
+    .bind(f.doc_index)
     .bind(Utc::now())
     .fetch_one(pool)
     .await?;

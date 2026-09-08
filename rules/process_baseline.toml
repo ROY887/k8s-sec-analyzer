@@ -1,0 +1,57 @@
+# 想定プロセスのベースライン定義（乖離検知 unknown_process の「記述側」集合）
+#
+# コンテナイメージには「そこで動くはずのプロセス」が暗黙に決まっているが、
+# その情報は Kubernetes マニフェストのどこにも書かれない。
+# そこでイメージ参照 → 許可プロセス名の対応をここで明示的に与える。
+#
+# `match` はイメージ参照の部分一致で判定する。
+#   例: match = "nginx" は "nginx:1.25" にも "docker.io/library/nginx@sha256:..." にも当たる。
+# 複数の [[images]] に当たった場合は、すべての processes の和集合を許可とする。
+#
+# ここに定義が無い（= default_processes も空の）場合、そのワークロードには
+# processes キー自体が出力されず、unknown_process 判定の対象から外れる。
+# 「基準を知らないものを違反とは言わない」という乖離検知の原則による。
+
+# どのコンテナにも現れうる基盤プロセス。
+# pause は sandbox コンテナ、その他は多くのベースイメージの起動ラッパで現れる。
+#
+# これらは [[images]] の一致・不一致に関わらず**常に**許可集合へ加える。
+# 観測側（Falco の Unexpected Process Exec）は execve 全般を拾うため、
+# イメージが一致したときに既定値を落とすと pause が毎回 unknown_process になる。
+default_processes = ["pause", "sh", "dash", "tini", "docker-entrypoint.s"]
+
+[[images]]
+match = "nginx"
+processes = ["nginx", "nginx-debug"]
+
+[[images]]
+match = "httpd"
+processes = ["httpd", "apache2"]
+
+[[images]]
+match = "postgres"
+processes = ["postgres", "initdb", "pg_ctl", "pg_isready"]
+
+[[images]]
+match = "mysql"
+processes = ["mysqld", "mysql", "mysqladmin"]
+
+[[images]]
+match = "redis"
+processes = ["redis-server", "redis-cli"]
+
+[[images]]
+match = "node"
+processes = ["node", "npm"]
+
+[[images]]
+match = "python"
+processes = ["python", "python3", "gunicorn", "uvicorn"]
+
+[[images]]
+match = "busybox"
+processes = ["sh", "httpd", "nc", "sleep"]
+
+[[images]]
+match = "alpine"
+processes = ["sh", "sleep"]

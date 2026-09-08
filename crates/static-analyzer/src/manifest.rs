@@ -1,7 +1,7 @@
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use walkdir::WalkDir;
 
 /// Kubernetes resource kinds handled by the analyzer.
@@ -33,8 +33,8 @@ pub struct ObjectMeta {
     pub annotations: HashMap<String, String>,
 }
 
-// ── PodLike ──────────────────────────────────────────────────────────────────
 
+// 
 pub trait PodLike {
     fn metadata(&self) -> &ObjectMeta;
     fn pod_spec(&self) -> Option<&PodSpec>;
@@ -473,7 +473,169 @@ pub fn load_manifests_from_dir(dir: &Path) -> Result<Vec<K8sResource>> {
     Ok(resources)
 }
 
-/// Parse a YAML string (may contain multiple `---` documents).
+/// A parsed resource together with its file provenance (source file + document index).
+#[derive(Debug, Clone)]
+pub struct LoadedResource {
+    pub resource: K8sResource,
+    pub source_file: PathBuf,
+    pub doc_index: usize,
+}
+
+/// Origin key = (kind, namespace, name) → (source_file, doc_index).
+/// Used to attach provenance to findings so fixes can be written back to the right file.
+pub type OriginIndex = HashMap<(String, String, String), (String, i32)>;
+
+/// Parse all `*.yaml` / `*.yml` files under `dir` recursively, retaining provenance.
+pub fn load_manifests_with_origin(dir: &Path) -> Result<Vec<LoadedResource>> {
+    let mut loaded = Vec::new();
+    for entry in WalkDir::new(dir).into_iter().filter_map(|e| e.ok()) {
+        let path = entry.path();
+        let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
+        if ext != "yaml" && ext != "yml" {
+            continue;
+        }
+        let content = std::fs::read_to_string(path)
+            .with_context(|| format!("Failed to read {}", path.display()))?;
+        let parsed = parse_yaml_str(&content)
+            .with_context(|| format!("Failed to parse {}", path.display()))?;
+        for (doc_index, resource) in parsed.into_iter().enumerate() {
+            loaded.push(LoadedResource {
+                resource,
+                source_file: path.to_path_buf(),
+                doc_index,
+            });
+        }
+    }
+    Ok(loaded)
+}
+
+/// Build an origin index from loaded resources. Resources without a name are skipped.
+pub fn build_origin_index(loaded: &[LoadedResource]) -> OriginIndex {
+    let mut idx = OriginIndex::new();
+    for lr in loaded {
+        if let (Some(kind), name) = (resource_kind_str(&lr.resource), resource_name_opt(&lr.resource)) {
+            if let Some(name) = name {
+                let ns = resource_namespace_opt(&lr.resource).unwrap_or_default();
+                idx.insert(
+                    (kind.to_string(), ns, name),
+                    (lr.source_file.to_string_lossy().to_string(), lr.doc_index as i32),
+                );
+            }
+        }
+    }
+    idx
+}
+
+/// The `kind` string for a resource, or None for Unknown.
+pub fn resource_kind_str(r: &K8sResource) -> Option<&'static str> {
+    Some(match r {
+        K8sResource::Pod(_) => "Pod",
+        K8sResource::Deployment(_) => "Deployment",
+        K8sResource::DaemonSet(_) => "DaemonSet",
+        K8sResource::StatefulSet(_) => "StatefulSet",
+        K8sResource::Service(_) => "Service",
+        K8sResource::NetworkPolicy(_) => "NetworkPolicy",
+        K8sResource::ClusterRole(_) => "ClusterRole",
+        K8sResource::Role(_) => "Role",
+        K8sResource::ClusterRoleBinding(_) => "ClusterRoleBinding",
+        K8sResource::RoleBinding(_) => "RoleBinding",
+        K8sResource::ServiceAccount(_) => "ServiceAccount",
+        K8sResource::Unknown => return None,
+    })
+}
+
+/// そのリソースが生成する Pod に付与されるラベル。
+///
+/// Pod は `metadata.labels`、ワークロード（Deployment / DaemonSet / StatefulSet）は
+/// `spec.template.metadata.labels` が実際の Pod のラベルになる。
+/// NetworkPolicy の `podSelector` との突合に使う。
+pub fn pod_labels(r: &K8sResource) -> Option<HashMap<String, String>> {
+    match r {
+        K8sResource::Pod(x) => Some(x.metadata.labels.clone()),
+        K8sResource::Deployment(x) => workload_template_labels(x.spec.as_ref()),
+        K8sResource::DaemonSet(x) => workload_template_labels(x.spec.as_ref()),
+        K8sResource::StatefulSet(x) => workload_template_labels(x.spec.as_ref()),
+        _ => None,
+    }
+}
+
+fn workload_template_labels(spec: Option<&WorkloadSpec>) -> Option<HashMap<String, String>> {
+    Some(
+        spec.and_then(|s| s.template.as_ref())
+            .and_then(|t| t.metadata.as_ref())
+            .map(|m| m.labels.clone())
+            .unwrap_or_default(),
+    )
+}
+
+pub fn resource_name_opt(r: &K8sResource) -> Option<String> {
+    let meta = match r {
+        K8sResource::Pod(x) => &x.metadata,
+        K8sResource::Deployment(x) => &x.metadata,
+        K8sResource::DaemonSet(x) => &x.metadata,
+        K8sResource::StatefulSet(x) => &x.metadata,
+        K8sResource::Service(x) => &x.metadata,
+        K8sResource::NetworkPolicy(x) => &x.metadata,
+        K8sResource::ClusterRole(x) => &x.metadata,
+        K8sResource::Role(x) => &x.metadata,
+        K8sResource::ClusterRoleBinding(x) => &x.metadata,
+        K8sResource::RoleBinding(x) => &x.metadata,
+        K8sResource::ServiceAccount(x) => &x.metadata,
+        K8sResource::Unknown => return None,
+    };
+    meta.name.clone()
+}
+
+pub fn resource_namespace_opt(r: &K8sResource) -> Option<String> {
+    let meta = match r {
+        K8sResource::Pod(x) => &x.metadata,
+        K8sResource::Deployment(x) => &x.metadata,
+        K8sResource::DaemonSet(x) => &x.metadata,
+        K8sResource::StatefulSet(x) => &x.metadata,
+        K8sResource::Service(x) => &x.metadata,
+        K8sResource::NetworkPolicy(x) => &x.metadata,
+        K8sResource::ClusterRole(x) => &x.metadata,
+        K8sResource::Role(x) => &x.metadata,
+        K8sResource::ClusterRoleBinding(x) => &x.metadata,
+        K8sResource::RoleBinding(x) => &x.metadata,
+        K8sResource::ServiceAccount(x) => &x.metadata,
+        K8sResource::Unknown => return None,
+    };
+    meta.namespace.clone()
+}
+
+/// Convenience: extract just the resources (dropping provenance).
+pub fn resources_only(loaded: &[LoadedResource]) -> Vec<K8sResource> {
+    loaded.iter().map(|lr| lr.resource.clone()).collect()
+}
+
+/// Pod 系リソース（Pod / Deployment / DaemonSet / StatefulSet）から、
+/// コンテナ・initContainer のイメージ参照を一意に収集する（純粋関数・DB 非依存）。
+/// イメージ脆弱性スキャン（`trivy image`）の対象列挙に使う。
+pub fn collect_images(resources: &[K8sResource]) -> std::collections::BTreeSet<String> {
+    let mut images = std::collections::BTreeSet::new();
+    for r in resources {
+        let spec = match r {
+            K8sResource::Pod(x) => x.effective_spec(),
+            K8sResource::Deployment(x) => x.effective_spec(),
+            K8sResource::DaemonSet(x) => x.effective_spec(),
+            K8sResource::StatefulSet(x) => x.effective_spec(),
+            _ => None,
+        };
+        if let Some(spec) = spec {
+            for c in spec.containers.iter().chain(spec.init_containers.iter()) {
+                if let Some(img) = &c.image {
+                    if !img.trim().is_empty() {
+                        images.insert(img.clone());
+                    }
+                }
+            }
+        }
+    }
+    images
+}
+
+// YAML文字列をパースする（複数の --- ドキュメントが含まれている場合があります）
 pub fn parse_yaml_str(content: &str) -> Result<Vec<K8sResource>> {
     let mut resources = Vec::new();
     for doc in serde_yaml::Deserializer::from_str(content) {
@@ -539,4 +701,47 @@ fn parse_value(value: serde_yaml::Value) -> Result<K8sResource> {
         _ => K8sResource::Unknown,
     };
     Ok(res)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn collect_images_dedups_across_containers_and_init() {
+        let yaml = r#"
+kind: Deployment
+metadata:
+  name: web
+spec:
+  template:
+    spec:
+      initContainers:
+        - name: init
+          image: busybox:1.36
+      containers:
+        - name: app
+          image: nginx:1.20
+        - name: sidecar
+          image: nginx:1.20
+---
+kind: Pod
+metadata:
+  name: p
+spec:
+  containers:
+    - name: c
+      image: redis:7
+---
+kind: Service
+metadata:
+  name: svc
+"#;
+        let resources = parse_yaml_str(yaml).unwrap();
+        let images = collect_images(&resources);
+        assert_eq!(images.len(), 3);
+        assert!(images.contains("nginx:1.20"));
+        assert!(images.contains("busybox:1.36"));
+        assert!(images.contains("redis:7"));
+    }
 }
