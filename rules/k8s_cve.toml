@@ -1,0 +1,42 @@
+# Kubernetes 制御プレーン バージョン → 既知 CVE 照合テーブル
+#
+# server の GitVersion（例 v1.27.3）を各エントリの [introduced, fixed) 範囲と突き合わせ、
+# 該当すれば Finding を生成する。あくまで代表的な既知 CVE のサンプル表であり、
+# 運用時は公式のセキュリティアドバイザリ（kubernetes.io/docs/reference/issues-security）で更新する。
+#
+# introduced <= server_version < fixed のとき「該当（脆弱）」と判定する。
+
+[[cve]]
+id = "CVE-2023-2431"
+title = "Bypass of seccomp profile enforcement (localhost/ プレフィックス)"
+severity = "MEDIUM"
+introduced = "1.20.0"
+fixed = "1.27.2"
+
+[[cve]]
+id = "CVE-2023-2727"
+title = "ImagePolicyWebhook のバイパスによる許可されないイメージの実行"
+severity = "MEDIUM"
+introduced = "1.24.0"
+fixed = "1.27.2"
+
+[[cve]]
+id = "CVE-2023-3676"
+title = "Windows ノードでの kubelet 経由の権限昇格（コマンドインジェクション）"
+severity = "HIGH"
+introduced = "1.0.0"
+fixed = "1.28.1"
+
+[[cve]]
+id = "CVE-2024-3177"
+title = "ノード制限バイパス（Pod への静的トークン割り当て）"
+severity = "LOW"
+introduced = "1.0.0"
+fixed = "1.28.5"
+
+[[cve]]
+id = "CVE-2024-10220"
+title = "gitRepo ボリューム経由の任意コマンド実行"
+severity = "HIGH"
+introduced = "1.0.0"
+fixed = "1.28.11"

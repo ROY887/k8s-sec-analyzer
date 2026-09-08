@@ -34,6 +34,7 @@ pub fn load_patterns(path: &Path) -> Result<Vec<SecretPattern>> {
 pub async fn scan_secrets(
     resources: &[K8sResource],
     patterns: &[SecretPattern],
+    origins: &crate::manifest::OriginIndex,
     pool: &PgPool,
 ) -> Result<usize> {
     let compiled: Vec<(Option<Regex>, Option<Regex>, &SecretPattern)> = patterns
@@ -153,7 +154,7 @@ pub async fn scan_secrets(
                         continue;
                     }
 
-                    let finding = Finding {
+                    let mut finding = Finding {
                         source: "custom-secret".to_string(),
                         severity: pattern.severity.to_uppercase(),
                         resource_kind: Some(resource_kind_name(resource).to_string()),
@@ -170,7 +171,10 @@ pub async fn scan_secrets(
                             "pattern_description": pattern.description,
                         })),
                         risk_score: None,
+                        source_file: None,
+                        doc_index: None,
                     };
+                    finding.attach_origin(origins);
                     insert_finding(pool, &finding).await?;
                     count += 1;
                 }

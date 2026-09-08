@@ -9,10 +9,15 @@ use sqlx::PgPool;
 use std::collections::HashMap;
 
 /// Scan resources for selector collisions and insert findings.
-pub async fn scan_label_collisions(resources: &[K8sResource], pool: &PgPool) -> Result<usize> {
+pub async fn scan_label_collisions(
+    resources: &[K8sResource],
+    origins: &crate::manifest::OriginIndex,
+    pool: &PgPool,
+) -> Result<usize> {
     let findings = collect_label_findings(resources);
     let mut count = 0usize;
-    for f in findings {
+    for mut f in findings {
+        f.attach_origin(origins);
         insert_finding(pool, &f).await?;
         count += 1;
     }
@@ -86,6 +91,8 @@ pub fn collect_label_findings(resources: &[K8sResource]) -> Vec<Finding> {
                 "selector": selector_key,
             })),
             risk_score: None,
+            source_file: None,
+            doc_index: None,
         });
     }
 

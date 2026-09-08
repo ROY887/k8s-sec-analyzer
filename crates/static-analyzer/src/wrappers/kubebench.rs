@@ -35,6 +35,23 @@ struct KubeBenchResult {
     scored: Option<bool>,
 }
 
+/// CIS Benchmark の control id 接頭辞を、診断対象コンポーネントの種別へマップする（純粋関数）。
+///
+/// CIS Kubernetes Benchmark のセクション番号:
+///   1.x = 制御プレーン（apiserver / controller-manager / scheduler の設定ファイル・フラグ）
+///   2.x = etcd
+///   3.x = 制御プレーン設定（認証・認可ポリシ）
+///   4.x = ワーカーノード（kubelet）
+/// これにより「制御プレーン自体の脆弱性診断」として抽出・集計できる。
+pub fn kubebench_component(control_id: &str) -> &'static str {
+    match control_id.split('.').next().unwrap_or("") {
+        "1" | "3" => "ControlPlane",
+        "2" => "etcd",
+        "4" => "Node",
+        _ => "Cluster",
+    }
+}
+
 /// Run `kube-bench --json` and insert FAIL results into the findings table.
 pub async fn run_kubebench(pool: &PgPool) -> Result<usize> {
     let output = Command::new("kube-bench")
@@ -68,7 +85,7 @@ pub async fn run_kubebench(pool: &PgPool) -> Result<usize> {
                 let finding = Finding {
                     source: "kube-bench".to_string(),
                     severity: "HIGH".to_string(),
-                    resource_kind: None,
+                    resource_kind: Some(kubebench_component(control_id).to_string()),
                     resource_name: None,
                     namespace: None,
                     rule_id: Some(rule_id.clone()),
@@ -78,6 +95,8 @@ pub async fn run_kubebench(pool: &PgPool) -> Result<usize> {
                         .as_ref()
                         .map(|n| serde_json::json!({ "test_number": n })),
                     risk_score: None,
+                    source_file: None,
+                    doc_index: None,
                 };
                 insert_finding(pool, &finding).await?;
                 count += 1;
@@ -119,6 +138,16 @@ mod tests {
             report.controls[0].tests[0].results[0].status.as_deref(),
             Some("FAIL")
         );
+    }
+
+    #[test]
+    fn test_kubebench_component_mapping() {
+        assert_eq!(kubebench_component("1.1"), "ControlPlane");
+        assert_eq!(kubebench_component("2.1"), "etcd");
+        assert_eq!(kubebench_component("3.2"), "ControlPlane");
+        assert_eq!(kubebench_component("4.2"), "Node");
+        assert_eq!(kubebench_component("5.1"), "Cluster");
+        assert_eq!(kubebench_component(""), "Cluster");
     }
 
     #[cfg(feature = "integration")]

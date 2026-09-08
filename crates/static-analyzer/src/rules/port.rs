@@ -5,10 +5,15 @@ use anyhow::Result;
 use sqlx::PgPool;
 
 /// Scan resources for NodePort/LoadBalancer services without matching NetworkPolicy.
-pub async fn scan_port_policy(resources: &[K8sResource], pool: &PgPool) -> Result<usize> {
+pub async fn scan_port_policy(
+    resources: &[K8sResource],
+    origins: &crate::manifest::OriginIndex,
+    pool: &PgPool,
+) -> Result<usize> {
     let findings = collect_port_findings(resources);
     let mut count = 0usize;
-    for f in findings {
+    for mut f in findings {
+        f.attach_origin(origins);
         insert_finding(pool, &f).await?;
         count += 1;
     }
@@ -133,6 +138,8 @@ pub fn collect_port_findings(resources: &[K8sResource]) -> Vec<Finding> {
                 title,
                 detail: Some(serde_json::json!({ "port": port_num, "service_type": svc_type })),
                 risk_score: None,
+                source_file: None,
+                doc_index: None,
             });
         }
     }

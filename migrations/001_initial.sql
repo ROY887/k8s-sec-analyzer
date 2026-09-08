@@ -1,7 +1,7 @@
--- findings: static analysis results (all sources)
+-- findings: 静的解析時に必要な要素 (all sources)
 CREATE TABLE IF NOT EXISTS findings (
     id            BIGSERIAL PRIMARY KEY,
-    source        TEXT        NOT NULL,
+    source        TEXT        NOT NULL, -- 使用したエンジン(cis_benchmark、 rbac_privesc_graphなど)
     severity      TEXT        NOT NULL,
     resource_kind TEXT,
     resource_name TEXT,
@@ -58,3 +58,6 @@ CREATE TABLE IF NOT EXISTS remediations (
 );
 
 CREATE INDEX IF NOT EXISTS idx_remediations_finding ON remediations(finding_id);
+
+-- 設計メモ: なぜDBを用いるのか / NoSQLではダメなのか / ただの文字列検査ではダメなのか など
+--   → 5フェーズ間の共有ハブ、宣言×実挙動の突合(JOIN)、スコア集約、状態復元のため（詳細は設計書参照）。

@@ -1,15 +1,18 @@
-/// [自前] RBAC privilege escalation path detection via directed graph DFS.
+/// [自前] RBAC 危険権限パターンの検知。
 ///
-/// Builds a graph of Subject → RoleBinding → Role/ClusterRole and detects
-/// dangerous permission patterns (wildcard verbs, system:masters, escalate/bind verbs,
-/// secrets read access).
+/// バインディング1件ごとに `roleRef` を1ホップだけ解決し（RoleBinding / ClusterRoleBinding →
+/// Role / ClusterRole）、参照先の `rules[]` を危険パターンと照合する。
+/// 検知するのはワイルドカード動詞（RBAC-001）・`system:masters` へのバインド（RBAC-002）・
+/// `escalate` / `bind` 動詞（RBAC-003）・secrets の読み取り権限（RBAC-004）。
+///
+/// 注意: これは**1ホップの照合**であり、`bind` で取得した権限からさらに別のロールへ到達する
+/// といった**多段の権限昇格経路（推移閉包）は追跡していない**。多段検出は今後の課題。
 use crate::db::{insert_finding, Finding};
 use crate::manifest::{
     ClusterRoleBindingResource, ClusterRoleResource, K8sResource, PolicyRule, RoleBindingResource,
     RoleResource,
 };
 use anyhow::Result;
-use petgraph::graph::DiGraph;
 use sqlx::PgPool;
 use std::collections::HashMap;
 
@@ -25,11 +28,15 @@ pub struct RbacFinding {
 }
 
 /// Scan resources for RBAC escalation paths and insert findings.
-pub async fn scan_rbac(resources: &[K8sResource], pool: &PgPool) -> Result<usize> {
+pub async fn scan_rbac(
+    resources: &[K8sResource],
+    origins: &crate::manifest::OriginIndex,
+    pool: &PgPool,
+) -> Result<usize> {
     let findings = collect_rbac_findings(resources);
     let mut count = 0usize;
     for rf in &findings {
-        let f = Finding {
+        let mut f = Finding {
             source: "rbac-graph".to_string(),
             severity: rf.severity.to_string(),
             resource_kind: Some("ClusterRole".to_string()),
@@ -43,7 +50,10 @@ pub async fn scan_rbac(resources: &[K8sResource], pool: &PgPool) -> Result<usize
                 "role_name": rf.role_name,
             })),
             risk_score: None,
+            source_file: None,
+            doc_index: None,
         };
+        f.attach_origin(origins);
         insert_finding(pool, &f).await?;
         count += 1;
     }
