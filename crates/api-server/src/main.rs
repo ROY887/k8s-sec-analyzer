@@ -16,7 +16,7 @@ use tracing::info;
 #[derive(Parser, Debug)]
 #[command(name = "api-server", about = "k8s-sec-analyzer REST API")]
 struct Args {
-    /// PostgreSQL connection URL
+    /// PostgreSQL接続URL
     #[arg(long, env = "DATABASE_URL")]
     db: String,
 
@@ -43,6 +43,8 @@ async fn main() -> Result<()> {
         .route("/api/findings", get(list_findings))
         .route("/api/findings/:id", get(get_finding))
         .route("/api/findings/:id/remediation", get(get_remediation))
+        .route("/api/findings/:id/remediation/apply", post(apply_remediation))
+        .route("/api/remediation/apply-cluster", post(apply_cluster))
         .route("/api/drift", get(list_drift))
         .route("/api/runtime", get(list_runtime_events))
         .route("/api/scan", post(trigger_scan))
@@ -226,6 +228,60 @@ async fn list_runtime_events(State(pool): State<AppState>) -> impl IntoResponse 
         )
         .into_response(),
         Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("{}", e)).into_response(),
+    }
+}
+
+/// 修正提案を作業ツリーへ書き戻す（commit はしない）。
+/// 対象ディレクトリは環境変数 MANIFESTS_DIR で指定する。
+async fn apply_remediation(State(pool): State<AppState>, Path(id): Path<i64>) -> impl IntoResponse {
+    let dir = match std::env::var("MANIFESTS_DIR") {
+        Ok(d) => std::path::PathBuf::from(d),
+        Err(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                "MANIFESTS_DIR env var is not set on the server",
+            )
+                .into_response()
+        }
+    };
+    match remediation::apply::apply_remediations(pool.as_ref(), &dir, Some(id), None, false).await {
+        Ok(n) => Json(serde_json::json!({
+            "status": "applied",
+            "count": n,
+            "note": "変更は作業ツリーにあります。git commit で確定してください（サーバは commit しません）"
+        }))
+        .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("apply failed: {e}")).into_response(),
+    }
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyClusterQuery {
+    /// true で本適用（既定は false = --dry-run=client）。
+    #[serde(default)]
+    apply: bool,
+}
+
+/// 修正済みマニフェスト（MANIFESTS_DIR）を実クラスタへ適用する。既定はドライラン。
+/// 本適用（apply=true）は作業ツリーが commit 済みの場合のみ許可される。
+async fn apply_cluster(Query(q): Query<ApplyClusterQuery>) -> impl IntoResponse {
+    let dir = match std::env::var("MANIFESTS_DIR") {
+        Ok(d) => std::path::PathBuf::from(d),
+        Err(_) => {
+            return (
+                StatusCode::BAD_REQUEST,
+                "MANIFESTS_DIR env var is not set on the server",
+            )
+                .into_response()
+        }
+    };
+    match remediation::cluster::apply_to_cluster(&dir, &[], q.apply) {
+        Ok(out) => Json(serde_json::json!({
+            "status": if q.apply { "applied" } else { "dry-run" },
+            "output": out,
+        }))
+        .into_response(),
+        Err(e) => (StatusCode::INTERNAL_SERVER_ERROR, format!("apply-cluster failed: {e}")).into_response(),
     }
 }
 

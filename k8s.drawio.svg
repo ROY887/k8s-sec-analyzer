@@ -1,0 +1,227 @@
+<svg host="65bd71144e" xmlns="http://www.w3.org/2000/svg" style="background: transparent; background-color: transparent;" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" width="541px" height="211px" viewBox="-0.5 -0.5 541 211" content="&lt;mxfile&gt;&lt;diagram id=&quot;BiAszUzmCfT84KO3V1hR&quot; name=&quot;ページ1&quot;&gt;7Ztdb9owFIZ/DdJ2M0E+gN7Cuk4a+1DbaZeVGxtizdiRYwb01+84cRLAZUoGpdREQig+cRz7vMdP4BV0/PF8dSNREn8VmLCO18Wrjv+x43l+P4R3HVjngTD08sBMUpyHelXgjj4RE+ya6IJikm51VEIwRZPtYCQ4J5HaiiEpxXK721Sw7bsmaEaswF2EmB39RbGK8+jQG1Txz4TO4uLOvf5VfmaOis5mJWmMsFhuhPzrjj+WQqj8aL4aE6ZzV+Qlv+7TnrPlxCThqs4FvrniD2ILs7gp5ZjyWWomqNbFqmGuiT5U6FGHRqlCUhlx/C4EIN0KUU4kBHpZmzGUpDTrnkdiyvAErcVCFQMVrdGUrgi+zbXRfUGmCQymm3rwKQx+ZyajTyNGZxyOI1ipvuNIkhTmMkGpMj3sXBSLJVKR1UbI5OaGiDlRcg1dzNmBkcnUae/KtJeV6l5oYvGm4oW+yFTarBy6EgMOjB57tPEsbf6tya2upFEsJH3SSjCTuU2dsvaSzhniUKII74RGItuSWb4pY2PBhBaTC04sPXUnLEVyj+SMKBNIBOUqW3M4ghdkYdz9EHZCmOsY2r2qDS/dXaqx4KmSUDd6DALyLYmWEKYtxW9STIHymEiq40ok5maMTIv7SpN7ffwolBLzvUXg168CI7tfU3X/GKL7lug/vuyVHdalKGK3ADnEZ9muFLCuKcuYElOMCc83puYgqoR7Rt1G+S5zvJv83W36TP692vnfSLjfMN9msCozjUdDDLjCkYJNseA4tUQs51lP18DSNV0kCaNEPkAf6Aj58brfvt/r95+TSad8RLys7AVHc3GPVAVpgiJ4hkzyrv2duggPrYtVZ+++9I5aJ7WGO3KhhC31D6J+90jU75+S+v36op8f85/Jdlg72y4xfrCf8RzN9fyiGMl3Yff9Durd4fxBteA014ct18+C63W/wx2F61eOcX1YO9sOcT3oWipmVkekbKw7TfL66rtM8sD2zMaLFNJKZGuaZR9m/9M1K/3dQ5AbtK7ZS7hmwVm7ZoHzrllZ1pf15LVds8igtnXNmtaF08/k1jV7iW9Xzal/StcscMw1Cy7SNQts16xk/OW6Zg1qwWmut67ZeXD9lK5Z4JhrFlyka1ZUx4aKCGNJ0vRiDLMGwrsM8dA2zFqIvwbEy5+lnYLixW86XaF4WD/dLlHcdtYiqtYXg/AGqjuNcNuIaxH+KggPT4nwBq7am0B4UDvdLiHctslgG6rSWPFC1xleX3anGW4bbS3DX4Xhw1MyvIGD9iYYPqidbpcYbltiTzR5iAQuMd5z/qN4feUdwjg0q78D5t2r/1T6138B&lt;/diagram&gt;&lt;/mxfile&gt;">
+    <defs>
+        <clipPath id="mx-clip-0-30-30-30-0">
+            <rect x="0" y="30" width="30" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-36-30-214-30-0">
+            <rect x="36" y="30" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-36-60-214-30-0">
+            <rect x="36" y="60" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-36-90-214-30-0">
+            <rect x="36" y="90" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-290-30-30-30-0">
+            <rect x="290" y="30" width="30" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-30-214-30-0">
+            <rect x="326" y="30" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-60-214-30-0">
+            <rect x="326" y="60" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-90-214-30-0">
+            <rect x="326" y="90" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-120-214-30-0">
+            <rect x="326" y="120" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-150-214-30-0">
+            <rect x="326" y="150" width="214" height="30"/>
+        </clipPath>
+        <clipPath id="mx-clip-326-180-214-30-0">
+            <rect x="326" y="180" width="214" height="30"/>
+        </clipPath>
+    </defs>
+    <g>
+        <g>
+            <path d="M 0 30 L 0 0 L 250 0 L 250 30" fill="#ffffff" stroke="#000000" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(#ffffff, var(--ge-dark-color, #121212)); stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 0 30 L 0 120 L 250 120 L 250 30" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 0 30 L 250 30" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 30 30 L 30 60 L 30 90 L 30 120" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" text-anchor="middle" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="124.5" y="19.5">
+                    findings
+                </text>
+            </g>
+        </g>
+        <g>
+            <path d="M 0 30 M 250 30 M 250 60 L 0 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="0" y="30" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 0 30 M 30 30 M 30 60 M 0 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" clip-path="url(#mx-clip-0-30-30-30-0)" text-anchor="middle" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="14.5" y="49.5">
+                    PK
+                </text>
+            </g>
+        </g>
+        <g>
+            <rect x="30" y="30" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 30 30 M 250 30 M 250 60 M 30 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" text-decoration="underline" clip-path="url(#mx-clip-36-30-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="37.5" y="49.5">
+                    supplier_id int NOT NULL
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="0" y="60" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 0 60 M 30 60 M 30 90 M 0 90" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="30" y="60" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 30 60 M 250 60 M 250 90 M 30 90" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-36-60-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="37.5" y="79.5">
+                    supplier_name char(50) NOT NULL
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="0" y="90" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 0 90 M 30 90 M 30 120 M 0 120" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="30" y="90" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 30 90 M 250 90 M 250 120 M 30 120" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-36-90-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="37.5" y="109.5">
+                    contact_name char(50)
+                </text>
+            </g>
+        </g>
+        <g>
+            <path d="M 290 30 L 290 0 L 540 0 L 540 30" fill="#ffffff" stroke="#000000" stroke-miterlimit="10" pointer-events="all" style="fill: light-dark(#ffffff, var(--ge-dark-color, #121212)); stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 290 30 L 290 210 L 540 210 L 540 30" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 290 30 L 540 30" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+            <path d="M 320 30 L 320 60 L 320 90 L 320 120 L 320 150 L 320 180 L 320 210" fill="none" stroke="#000000" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" text-anchor="middle" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="414.5" y="19.5">
+                    Customers
+                </text>
+            </g>
+        </g>
+        <g>
+            <path d="M 290 30 M 540 30 M 540 60 L 290 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="none" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="290" y="30" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 30 M 320 30 M 320 60 M 290 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" clip-path="url(#mx-clip-290-30-30-30-0)" text-anchor="middle" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="304.5" y="49.5">
+                    PK
+                </text>
+            </g>
+        </g>
+        <g>
+            <rect x="320" y="30" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 30 M 540 30 M 540 60 M 320 60" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" font-weight="bold" text-decoration="underline" clip-path="url(#mx-clip-326-30-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="49.5">
+                    customer_id int NOT NULL
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="290" y="60" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 60 M 320 60 M 320 90 M 290 90" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="320" y="60" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 60 M 540 60 M 540 90 M 320 90" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-326-60-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="79.5">
+                    customer_name char(50) NOT NULL
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="290" y="90" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 90 M 320 90 M 320 120 M 290 120" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="320" y="90" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 90 M 540 90 M 540 120 M 320 120" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-326-90-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="109.5">
+                    address char(50)
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="290" y="120" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 120 M 320 120 M 320 150 M 290 150" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="320" y="120" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 120 M 540 120 M 540 150 M 320 150" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-326-120-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="139.5">
+                    city char(50)
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="290" y="150" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 150 M 320 150 M 320 180 M 290 180" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="320" y="150" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 150 M 540 150 M 540 180 M 320 180" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-326-150-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="169.5">
+                    state char(25)
+                </text>
+            </g>
+        </g>
+        <g/>
+        <g>
+            <rect x="290" y="180" width="30" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 290 180 M 320 180 M 320 210 M 290 210" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <rect x="320" y="180" width="220" height="30" fill="none" stroke="none" pointer-events="all"/>
+            <path d="M 320 180 M 540 180 M 540 210 M 320 210" fill="none" stroke="#000000" stroke-linecap="square" stroke-miterlimit="10" pointer-events="all" style="stroke: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));"/>
+        </g>
+        <g>
+            <g fill="#000000" font-family="&quot;Helvetica&quot;" clip-path="url(#mx-clip-326-180-214-30-0)" font-size="12px" style="fill: light-dark(rgb(0, 0, 0), rgb(255, 255, 255));">
+                <text x="327.5" y="199.5">
+                    zip_code char(10)
+                </text>
+            </g>
+        </g>
+    </g>
+</svg>
