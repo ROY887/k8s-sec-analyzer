@@ -1,5 +1,16 @@
+# 乖離検知（フェーズ3）の観測側を供給する自作 Falco ルール。
+#
+# 重要: `output` に書いたフィールドだけが Falco の JSON `output_fields` に載る。
+# runtime-monitor はこの `output_fields` だけを読むため、
+# 突合に使う値（pod 名・namespace・ポート・プロセス名・宛先 IP）は
+# 表示上不要でも必ず `output` に含めること。
+#
+# `custom` タグは runtime-monitor 側の分類で自作ルールを識別するために使う。
+# 既定ルールセット（falco_rules.yaml）も同時に読み込まれるため、
+# タグが無いと既定ルールのイベントが乖離検知の観測側に混入する。
+
 - rule: Unexpected Port Listen
-  desc: Container is listening on a port not declared in manifest
+  desc: Container is listening on a port; compared against containerPort in the manifest
   condition: >
     evt.type=bind and evt.dir=> and container.id!="host"
     and fd.sport != 0
@@ -9,18 +20,24 @@
   priority: WARNING
   tags: [network, port, custom]
 
-- rule: Shell Execution in Container
-  desc: Shell was executed inside a container
+# 以前は proc.name を sh/bash/zsh に限定していたが、それでは
+# nc や curl のような非シェルの想定外プロセスが原理的に観測できず、
+# 記述側の許可リスト（rules/process_baseline.toml）と噛み合わなかった。
+# 観測側は絞らず、許可判定はベースライン側に一元化する。
+- rule: Unexpected Process Exec
+  desc: A process was executed inside a container; compared against the process baseline
   condition: >
-    evt.type=execve and container and
-    (proc.name=sh or proc.name=bash or proc.name=zsh)
+    evt.type=execve and evt.dir=> and container.id!="host"
   output: >
-    Shell executed in container (pod=%k8s.pod.name cmd=%proc.cmdline)
-  priority: WARNING
-  tags: [exec, custom]
+    Process executed in container (pod=%k8s.pod.name ns=%k8s.ns.name
+    proc=%proc.name cmd=%proc.cmdline image=%container.image)
+  priority: NOTICE
+  tags: [exec, process, custom]
 
+# policy_violation は宛先ポートで NetworkPolicy の egress ルールと突合する。
+# 発信元ポート（fd.sport）ではなく宛先ポート（fd.rport）を見る必要がある。
 - rule: Unexpected Network Connection
-  desc: Container made a network connection to an unexpected destination
+  desc: Container made an outbound connection; compared against the resolved NetworkPolicy egress
   condition: >
     evt.type=connect and evt.dir=> and container.id!="host"
     and fd.typechar=4

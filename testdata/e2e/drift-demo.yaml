@@ -1,0 +1,88 @@
+# 乖離検知のエンドツーエンド検証用ワークロード。
+#
+# 意図的に「記述」と「実挙動」を食い違わせている:
+#   - containerPort は 8080 のみ記述  → 実際は 8080 と 9090 の両方で待ち受ける
+#   - NetworkPolicy は 10.0.0.0/8 のみ許可 → 実際は外部 IP へも通信する
+#   - イメージは busybox（想定プロセスは sh / httpd / nc / sleep）→ 実際は awk も実行する
+#
+# 期待される検出:
+#   undeclared_port  : 9090 の1件のみ（8080 は記述済みなので出ない）
+#   policy_violation : 外部 IP への通信1件
+#   unknown_process  : 想定外プロセス1件
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: drift-demo
+  namespace: drift-e2e
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: drift-demo
+  template:
+    metadata:
+      labels:
+        app: drift-demo
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        # ── 記述されるのは 8080 だけ ──
+        ports:
+        - containerPort: 8080
+        command: ["/bin/sh", "-c"]
+        args:
+          - |
+            # 8080: 記述どおりの待受（乖離にならない）
+            httpd -f -p 8080 &
+            # 9090: マニフェスト未記述の待受（undeclared_port になる）
+            nc -l -p 9090 -e /bin/true &
+            # 許可外の外部宛先への通信（policy_violation になる）
+            while true; do
+              nc -w 1 1.1.1.1 443 </dev/null >/dev/null 2>&1 || true
+              sleep 30
+            done
+---
+# 同一 namespace の別ワークロード。
+# こちらは記述どおりにしか振る舞わないため、乖離は1件も出ないことを確認する（偽陽性の検査）。
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quiet-demo
+  namespace: drift-e2e
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: quiet-demo
+  template:
+    metadata:
+      labels:
+        app: quiet-demo
+    spec:
+      containers:
+      - name: app
+        image: busybox:1.36
+        ports:
+        - containerPort: 8080
+        command: ["/bin/sh", "-c"]
+        args: ["httpd -f -p 8080"]
+---
+# drift-demo にのみ適用される Egress 制限。
+# 10.0.0.0/8（クラスタ内）だけを許可するため、外部 IP への通信が policy_violation になる。
+# quiet-demo には適用されない（podSelector が一致しない）＝ egress_restricted: false。
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: drift-demo-egress
+  namespace: drift-e2e
+spec:
+  podSelector:
+    matchLabels:
+      app: drift-demo
+  policyTypes:
+  - Egress
+  egress:
+  - to:
+    - ipBlock:
+        cidr: 10.0.0.0/8
